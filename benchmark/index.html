@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benchmark budget memo</title>
+<meta name="claude:search" content="A one-page memo and calculator on what AI biology benchmarks cost to run and when repeat runs are worth it, using LatchBio's public results. Move along an interactive chart, simulate which setups three cost-saving rules would drop, and enter your own numbers. Pale page with scattering dots, deep blue serif text, and monospace labels. Also known as an evaluation cost planner.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f6f7fa;--ink:#1f2540;--soft:#53618b;--line:#001aae1f;--blue:#001aae;--grey:#7d88ab;--serif:iowan-old-style-bt-pro,"Iowan Old Style","Source Serif 4",Georgia,serif;--mono:"JetBrains Mono",SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;position:relative;background:var(--bg);color:var(--soft);font:16px/1.55 var(--serif);overflow-x:clip}
+.band{padding:0 max(5vw,16px) 40px;background:var(--bg)}.band>*{max-width:1036px;margin-inline:auto}
+#dots{position:absolute;inset:0 0 auto;width:100%;height:190px;pointer-events:none;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}header.band{position:relative;background:none;padding-top:30px}
+.band+style+.band>:first-child{border-top:1px solid var(--line);padding-top:32px}
+h1,h2,.big{font-weight:700;color:var(--blue);line-height:1.25;text-wrap:balance}
+h1{font-size:clamp(26px,3.4vw,33px);margin-block:26px 10px}h2{font-size:21px;margin-block:0 10px}
+p{max-width:72ch;margin-block:0 14px}p.w{max-width:1036px}header p.lead{color:var(--blue);font-size:17px}.s{font:13px/1.6 var(--mono);color:var(--soft)}a{color:var(--blue);text-underline-offset:3px}b{color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>#c{display:block;width:100%;height:clamp(310px,42vw,440px);margin-top:26px}#c text{font:13px var(--mono);fill:var(--blue)}#c .t{fill:var(--soft)}#c{touch-action:pan-y;cursor:ew-resize;margin-top:10px}#c:focus-visible{outline:2px solid var(--blue);outline-offset:4px}#cw{margin-top:28px}#cl{margin:0 0 6px}#cs{margin:14px 0 0;color:var(--blue);min-height:1.6em}#cw+p{margin-top:12px}</style>
+<canvas id="dots" aria-hidden="true"></canvas>
+<header class="band" style="padding-bottom:12px">
+<p class="w s">Katie Robinson. Independent analysis of public data, not affiliated with LatchBio.</p>
+<h1>When are repeat runs worth the cost?</h1>
+<p class="w lead">In two past benchmarks, LatchBio ran every task three times on about 20 AI setups. A setup is a model plus the tool it runs in. For early screening, running everything once and repeating only the setups near the top would have cut estimated AI spend by about 15%, from $18,562 to $15,732. In simulation, it kept all six leaders about 97% of the time or better.</p>
+<div id="cw"><p class="s" id="cl">What do you want to know?</p><div class="seg" id="cq" role="group" aria-labelledby="cl"><button type="button" value="one" aria-pressed="true">Broad skill</button><button type="button" value="two" aria-pressed="false">Best of two</button><button type="button" value="fix" aria-pressed="false">These exact tasks</button></div>
+<p id="cs" aria-live="polite"></p>
+<svg id="c" tabindex="0" role="slider" aria-label="Estimated AI spend" aria-valuemin="3500" aria-valuemax="17400" aria-valuenow="10400"></svg></div>
+<p class="w s">Move across the chart to change the spend. scBench, median of 19 setups. My estimates, before the cost of writing tasks.</p>
+</header>
+
+<style>.fig h2{margin-bottom:18px}.fig>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}.fig p{margin:0}.fig .big{font-size:32px;display:block;margin-bottom:4px}@media(max-width:640px){.fig>div{grid-template-columns:1fr;gap:22px}}</style>
+<section class="band fig"><h2>What three runs buy, compared with one</h2><div>
+<p><span class="big">About 10%</span>tighter margin when you want a model's broad skill. New tasks help far more here.</p>
+<p><span class="big">About 26%</span>tighter when you want to know which of two setups is better. This is a rougher estimate.</p>
+<p><span class="big">42%</span>tighter when you only care about the score on this fixed set of tasks. Here, repeats are the right tool.</p>
+</div></section>
+
+<style>.ctl{display:flex;flex-wrap:wrap;gap:12px;margin-block:16px}.go{font:13px var(--mono);min-height:52px;padding:0 20px;border:1px solid var(--blue);border-radius:999px;background:none;color:var(--blue);cursor:pointer}.go.on{background:var(--blue);color:#fff}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-block:20px 22px}.res b{display:block;font-size:32px;line-height:1.2}
+#sim{position:relative}.row{display:grid;grid-template-columns:200px minmax(0,1fr) 74px;gap:12px;align-items:center;height:24px;font:13px/1 var(--mono);color:var(--blue)}.row small{font-size:13px;color:var(--grey)}.row.six{background:#001aae0b}.row .tr{position:relative;height:100%;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.row .was{position:absolute;top:6px;height:12px;border-left:2px solid var(--grey)}.row .dt{position:absolute;top:6px;width:12px;height:12px;margin-left:-6px;border-radius:9px;background:#b9c1e8;transition:left .7s cubic-bezier(.3,1.3,.5,1),background .4s}.row.in .dt{background:var(--blue)}.row.miss .dt{background:#c2185b}.row>:last-child{text-align:right;color:var(--grey)}.row.in>:last-child{color:var(--blue)}.row.miss>:last-child{color:#c2185b;font-weight:600}
+.ctl .seg{flex-wrap:wrap}#sv{color:var(--blue);font-size:17px;min-height:1.6em;margin-block:14px 6px;max-width:1036px}
+@media(max-width:700px){.row{grid-template-columns:142px minmax(0,1fr) 50px;gap:8px;font-size:12px;white-space:nowrap}.row small{font-size:0}.row small::after{content:attr(data-h);font-size:12px}#sv{min-height:3.1em}.res{gap:14px}.res b{font-size:25px}.res>div{font-size:14px}}</style>
+<section class="band"><h2>Can you repeat only the leaders?</h2>
+<p>Run every setup once, then repeat only the best ones. The risk is that a strong setup has a bad first run and gets dropped. A fixed cutoff drops leaders when scores are close, so I would repeat every setup that scores at least as high as sixth place minus four points. Try it.</p>
+<div class="ctl"><div class="seg" data-s="cut" role="group" aria-label="How many to repeat"><button type="button" value="6" aria-pressed="false">Repeat top 6</button><button type="button" value="10" aria-pressed="false">Repeat top 10</button><button type="button" value="4" aria-pressed="true">Within 4 points of sixth</button></div><div class="seg" data-s="b" role="group" aria-label="Benchmark"><button type="button" value="sc" aria-pressed="true">scBench</button><button type="button" value="sp" aria-pressed="false">SpatialBench</button></div>
+<button type="button" class="go on" id="g1">Run once</button><button type="button" class="go" id="g100">Run 100 times</button></div>
+<div class="res"><div><b id="r1"></b>AI spend saved</div><div><b id="r2"></b>chance all six leaders are kept</div><div><b id="r3"></b>kept in your runs</div></div>
+<div id="sim" aria-hidden="true"></div><p id="sv" aria-live="polite"></p>
+<p class="s">Shaded rows are the top six after all three runs. The gray tick is the three-run score and the dot is one simulated first run. The chance comes from 100,000 simulations.</p></section>
+
+<style>.pil{list-style:none;counter-reset:st;margin:20px auto 0;padding:0}.pil li{counter-increment:st;position:relative;display:grid;grid-template-columns:40px 250px minmax(0,1fr);column-gap:20px;padding-bottom:30px}.pil li:last-child{padding-bottom:0}.pil li::before{content:counter(st);grid-row:1/span 2;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font:600 15px/40px var(--mono);text-align:center}.pil li:not(:last-child)::after{content:"";position:absolute;left:19px;top:46px;bottom:6px;width:2px;border-radius:2px;background:#a9b4e4}.pil h3{font-size:18px;line-height:1.4;color:var(--blue);margin:7px 0 0}.pil p{margin:8px 0 0}@media(max-width:700px){.pil li{grid-template-columns:40px minmax(0,1fr);column-gap:16px;padding-bottom:24px}.pil p{grid-column:2;margin-top:4px}}</style>
+<section class="band"><h2>How I would test it at LatchBio</h2><ol class="pil" role="list">
+<li><h3>Check past runs</h3><p>Apply the rule to saved run logs. No new AI spend.</p></li>
+<li><h3>Shadow the next benchmark</h3><p>Run all three as usual, and note who the rule would have picked.</p></li>
+<li><h3>Adopt it if it passes</h3><p>I would want the top six kept <b>95% of the time</b> and <b>at least 10% saved</b>. The four-point rule clears both here, but I chose it using these two benchmarks. It has to pass on a new one. Published leaderboards keep all three runs.</p></li>
+</ol></section>
+
+<style>
+form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin-block:20px}
+label,.lab{font:13px/1.4 var(--mono);color:var(--soft);display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+input{font:16px var(--mono);height:46px;width:100%;padding:0 18px;border:1px solid #001aae40;border-radius:999px;background:var(--bg);color:var(--blue)}
+.two{grid-column:span 3}form>label{grid-column:span 2}.seg{display:flex;border:1px solid var(--line);border-radius:6px;padding:3px;width:fit-content;max-width:100%}
+.seg button{font:13px/1.3 var(--mono);min-height:44px;padding:6px 14px;border:0;border-radius:4px;background:none;color:var(--soft);cursor:pointer}.seg button[aria-pressed=true]{background:#001aae2e;color:var(--blue)}
+:is(input,button,summary,a):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+details{grid-column:1/-1;border-block:1px solid var(--line)}summary{cursor:pointer;padding:12px 0;font:13px var(--mono)}details>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:620px}
+.r{display:grid;grid-template-columns:74px minmax(0,1fr) 250px;gap:14px;align-items:center;margin-block:18px;font:14px/1.4 var(--mono);color:var(--blue)}.r>:last-child{text-align:right}.r small{display:block;font-size:13px;color:var(--soft)}.bar{height:12px;border-radius:9px;background:#a9b4e4;min-width:12px}.r.me .bar{background:var(--blue)}
+#say{max-width:1036px;color:var(--blue);font-size:17px;margin-top:24px}
+@media(max-width:700px){form{grid-template-columns:repeat(2,minmax(0,1fr))}form>label{grid-column:auto}.two{grid-column:1/-1}.r{grid-template-columns:74px minmax(0,1fr)}.r>:last-child{grid-column:1/-1;grid-row:1;text-align:left}}</style>
+<section class="band calc"><div><h2>Plan a benchmark</h2><p>Change any number to see the bill and the margin of error.</p>
+<form id="f">
+<div class="lab two"><span id="l1">Start from</span><div class="seg" role="group" aria-labelledby="l1" data-for="preset"><button type="button" value="sc">scBench</button><button type="button" value="sp">SpatialBench</button></div></div>
+<div class="lab two"><span id="l2">Question to answer</span><div class="seg" role="group" aria-labelledby="l2" data-for="goal"><button type="button" value="one">Broad skill</button><button type="button" value="fix">These exact tasks</button><button type="button" value="two">Best of two</button></div></div>
+<input type="hidden" id="preset" value="sc"><input type="hidden" id="goal" value="one">
+<label for="n">Tasks<input id="n" type="number" min="2" max="100000" value="195"></label>
+<label for="m">Setups<input id="m" type="number" min="1" max="1000" value="19"></label>
+<label for="k">Runs per task<input id="k" type="number" min="1" max="100" value="3"></label>
+<label for="d">AI cost per run ($)<input id="d" type="number" min="0" step="any" value="0.94"></label>
+<label for="o">Review and hosting per run ($)<input id="o" type="number" min="0" step="any" value="0"></label>
+<label for="w">Cost to write one new task ($)<input id="w" type="number" min="0" step="any" placeholder="Optional"></label>
+<details><summary>Assumptions</summary><div>
+<label for="p">Expected pass rate (%)<input id="p" type="number" min="1" max="99" value="50"></label>
+<label for="s">How much of the spread comes from the tasks (%)<input id="s" type="number" min="1" max="99" value="72"></label></div>
+<p class="s" style="margin-top:12px">The rest of the spread is luck between runs. LatchBio's data puts the task share near 72% on scBench and 67% on SpatialBench, with a range of 38% to 79% by setup.</p></details>
+</form>
+<div id="out" aria-live="polite"></div><p id="say"></p></div></section>
+
+<style>.src li{margin-bottom:8px;max-width:78ch}.src ul{padding-left:20px}.fp+.fp{border-top:0}.fp>summary{font-size:15px;color:var(--blue)}#files pre{overflow:auto;max-height:340px;margin:0 0 14px;font:13px/1.5 var(--mono);color:var(--ink)}#files details+details{border-top:0}#files button{font:13px var(--mono);min-height:44px;padding:0 18px;border:1px solid var(--blue);border-radius:999px;background:none;color:var(--blue);cursor:pointer;margin-bottom:12px}#files i{font-style:normal;color:var(--grey)}</style>
+<section class="band src"><h2>The fine print</h2><p>Costs are estimates from LatchBio's public June 2026 scBench results and 159-task SpatialBench results. I have not seen its bills, and today's leaderboard uses newer models.</p><details class="fp"><summary>Method and limits</summary><ul>
+<li><b>Luck versus difficulty.</b> The published pass rates and 95% margins show how much of the spread comes from the tasks and how much from luck between runs. I did this for 38 setups, using the same margin formula as LatchBio's SpatialBench code.</li>
+<li><b>The simulation.</b> Those numbers also show how many tasks had mixed results over three runs. On those, any run could have come first, so I redrew the first run 100,000 times. It is not a backtest, and the three-run ranking has its own error.</li>
+<li><b>Raw runs.</b> LatchBio has released runs for 22 tasks. Setups got the same result all three times in 77% of cases. This sample suggests three runs tighten the broad-skill margin by 16% to 18%, more than my 10%. It would also lower the price at which new tasks pay off on scBench from about $137 to $55.</li>
+<li><b>The four-point rule could be overfitted.</b> I compared several cutoffs on the same two benchmarks. A two or three-point rule saves more but kept all six leaders only 78% to 88% of the time on SpatialBench.</li>
+<li><b>Best of two</b> rests only on those 22 tasks.</li>
+<li><b>First-run picks look slightly too good</b> if that run is averaged into their final score.</li>
+<li><b>Some tasks share a dataset.</b> I treat them as independent, as the published margins do. If they are not, the real margins are wider.</li>
+<li><b>New tasks</b> are assumed to be similar to current ones. Older scores would need a rerun to compare.</li></ul></details><details class="fp"><summary>Code and data</summary><p>To reproduce the numbers, put the CSVs in a subfolder called data and run analysis.py.</p><div id="files"></div></details>
+<p class="s" style="margin-top:18px">Sources: <a href="https://github.com/latchbio/scbench/tree/106726f432e0221a3fdbf9ef8e39b21f638f9b60">scBench at commit 106726f</a>, <a href="https://github.com/latchbio/spatialbench/tree/baa9841efc99fa03b2f9ec25684c8ec52a2245df">SpatialBench at commit baa9841</a>. Data read December 30, 2026.</p></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),usd=x=>'$'+(x>=1000?Math.round(x/100)*100:x>=10?Math.round(x):Math.round(x*100)/100).toLocaleString('en-US');
+const SD=.32; // task share of the spread when two setups face the same tasks
+function plan(n,m,k,d,p,s,goal){
+  const v=p*(1-p);let B=v*s,W=v*(1-s);
+  if(goal==='two'){W=2*W;B=W*SD/(1-SD)}
+  if(goal==='fix')B=0; // the tasks are the whole question, so only luck between runs is left
+  const mar=(n,k)=>196*Math.sqrt((B+W/k)/n),n1=Math.ceil(n*(B+W)/(B+W/k)-1e-9);
+  return{cost:n*m*k*d,mar:mar(n,k),cost1:n*m*d,mar1:mar(n,1),n1,costN:n1*m*d,marN:mar(n1,1),even:n1>n?(n*k-n1)*m*d/(n1-n):null}
+}
+window.plan=plan;
+const P={sc:[195,19,3,.94,50,72],sp:[159,20,3,.85,50,67]},ids=['n','m','k','d','p','s'];
+function calc(){
+  document.querySelectorAll('#f .seg button').forEach(b=>b.setAttribute('aria-pressed',$(b.parentNode.dataset.for).value===b.value));
+  const v=ids.map(i=>+$(i).value),o=+$('o').value,w=$('w').value===''?null:+$('w').value;
+  const bad=ids.some(i=>$(i).value===''||!$(i).checkValidity())||!$('o').checkValidity()||!$('w').checkValidity();
+  if(!bad&&$('goal').value==='two'&&v[1]<2){$('out').textContent='';$('say').textContent='Comparing two setups needs at least 2 in the Setups field.';return}
+  if(bad||v[0]%1||v[1]%1||v[2]%1){$('out').textContent='';$('say').textContent='Enter whole numbers for tasks, setups, and runs, and keep each field in range.';return}
+  const goal=$('goal').value,r=plan(v[0],v[1],v[2],v[3]+o,v[4]/100,v[5]/100,goal),more=r.n1-v[0],write=w===null?0:more*w;
+  const rows=[['Your plan',v[0],v[2],r.cost,r.mar,1]];
+  if(v[2]>1){rows.push(['Same tasks, one run',v[0],1,r.cost1,r.mar1]);if(goal!=='fix')rows.push([w===null?'More tasks, before writing':'More tasks, with writing',r.n1,1,r.costN+write,r.marN])}
+  const top=Math.max(...rows.map(x=>x[3]))||1;
+  $('out').innerHTML=rows.map(x=>`<div class="r${x[5]?' me':''}"><span>${usd(x[3])}</span><div><div class="bar" style="width:${100*x[3]/top}%"></div></div><span>${x[0]}<small>${x[1].toLocaleString('en-US')} tasks × ${x[2]} run${x[2]>1?'s':''}, ±${x[4].toFixed(1)} points</small></span></div>`).join('');
+  const add=`Repeats add ${usd(r.cost-r.cost1)} for ${(r.mar1-r.mar).toFixed(1)} points of precision.`,gap=r.costN+write-r.cost;
+  $('say').textContent=v[2]===1?'With one run per task, you cannot see how consistent a setup is. Raise the runs to compare the options.'
+   :goal==='fix'?`${add} New tasks would change the benchmark, so repeats are the right tool.`
+   :w===null?`${add} ${more} new tasks would match that, but only pay off if each costs under ${usd(Math.max(0,r.even))} to write and review.`
+   :`${add} ${more} new tasks would match that. At ${usd(w)} each, they come out ${usd(Math.abs(gap))} ${gap<0?'cheaper':'more expensive'} than your plan.`;
+}
+document.querySelectorAll('#f .seg button').forEach(b=>b.addEventListener('click',()=>{const f=b.parentNode.dataset.for;$(f).value=b.value;if(f==='preset')P[b.value].forEach((x,i)=>$(ids[i]).value=x);calc()}));
+[...ids,'o','w'].forEach(i=>$(i).addEventListener('input',calc));$('f').addEventListener('submit',e=>e.preventDefault());
+calc();
+// chart: one marker moves along both curves. Each question sets a start margin (a) and the share of spread from tasks (s).
+const Q={one:{a:7.02,s:.719,t:1},two:{a:6.37,s:.32,t:1},fix:{a:3.71,s:0,t:0}},ONE=3475,still=matchMedia('(prefers-reduced-motion:reduce)');
+let q='one',now={...Q.one,k:still.matches?3:1,grow:still.matches?1:0},anim=0;
+const goalOf=k=>({...Q[q],k,grow:1});
+function draw(){
+  const c=$('c'),w=c.clientWidth,h=c.clientHeight,sm=w<560,L=34,R=sm?14:140,T=34,Bm=46,X=k=>L+(w-L-R)*k/5,Y=v=>T+(h-T-Bm)*(8-v)/8,{a,s,t,k,grow}=now;
+  const rep=(k,A=a,S=s)=>A*Math.sqrt(S+(1-S)/k),tsk=(k,A=a)=>A/Math.sqrt(k),end=1+4*grow;
+  const pts=(f,e=end)=>{let o='';for(let i=0;i<=24;i++){const j=1+(e-1)*i/24;o+=(i?'L':'M')+X(j).toFixed(1)+' '+Y(f(j)).toFixed(1)}return o};
+  const line=(d,st,wd,op)=>`<path d="${d}" fill="none" stroke="${st}" stroke-width="${wd}" opacity="${op}" stroke-linecap="round"/>`;
+  let g='<defs><pattern id="dp" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#001aae" opacity=".34"/></pattern></defs>';
+  for(const v of[0,2,4,6,8])g+=`<line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?'#001aae26':'var(--grey)'}" ${v?'stroke-dasharray="4 4"':''}/><text class="t" x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  for(const d of[0,5,10,15])g+=`<line x1="${X(d*1000/ONE)}" x2="${X(d*1000/ONE)}" y1="${T}" y2="${Y(0)}" stroke="${d?'#001aae26':'var(--grey)'}" ${d?'stroke-dasharray="4 4"':''}/><text class="t" x="${X(d*1000/ONE)}" y="${h-22}" text-anchor="middle">$${d}K</text>`;
+  g+=`<text class="t" x="0" y="14">Margin of error, in points (±)</text><text class="t" x="${w-R}" y="${h-3}" text-anchor="end">Estimated AI spend</text>`;
+  // dotted area: what new tasks would add at the chosen spend
+  const kk=Math.min(k,end);let area=pts(rep,kk);for(let i=24;i>=0;i--){const j=1+(kk-1)*i/24;area+='L'+X(j).toFixed(1)+' '+Y(tsk(j)).toFixed(1)}
+  if(t>.02)g+=`<path d="${area}Z" fill="url(#dp)" opacity="${t}"/>`+line(pts(tsk),'var(--blue)',3.5,t);
+  g+=line(pts(rep),t>.5?'#53618b':'var(--blue)',3.5,1);
+  const x=X(kk),yr=Y(rep(kk)),yt=Y(tsk(kk)),right=x>w-R-(sm?96:120),an=right?'end':'start',dx=right?-12:12;
+  g+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${X(1)}" cy="${Y(a)}" r="5" fill="var(--ink)"/>`;
+  const dot=(y,f,o)=>`<circle cx="${x}" cy="${y}" r="12" fill="${f}" opacity="${.16*o}"/><circle cx="${x}" cy="${y}" r="6" fill="${f}" stroke="#f6f7fa" stroke-width="2" opacity="${o}"/>`;
+  const lab=(y,v,f,o)=>`<text x="${x+dx}" y="${y}" text-anchor="${an}" opacity="${o}" style="font-size:${sm?18:22}px;font-weight:600;fill:${f};paint-order:stroke;stroke:#f6f7fa;stroke-width:5px">±${v.toFixed(1)}</text>`;
+  if(t>.02)g+=dot(yt,'#001aae',t)+lab(yt+(sm?28:32),tsk(kk),'#001aae',t);
+  g+=dot(yr,t>.5?'#53618b':'#001aae',1)+lab(yr-14,rep(kk),t>.5?'#53618b':'#001aae',1);
+  if(grow>.98){const W='font-weight:600;';g+=sm?`<text x="${w-R}" y="${T+14}" text-anchor="end" style="${W}fill:#53618b">Gray: repeats</text><text x="${w-R}" y="${Y(0)-10}" text-anchor="end" opacity="${t}" style="${W}">Blue: new tasks</text>`
+   :`<text x="${w-R+10}" y="${Y(rep(5))+5}" style="${W}fill:${t>.5?'#53618b':'#001aae'}">More repeats</text><text x="${w-R+10}" y="${Y(tsk(5))+5}" opacity="${t}" style="${W}">More tasks</text>`;if(sm&&t<.5)g=g.replace('Gray: repeats','More repeats')}
+  c.innerHTML=g;
+}
+function tell(k){
+  const {a,s,t}=Q[q],m=a*Math.sqrt(s+(1-s)/k),n=a/Math.sqrt(k),$k=usd(ONE*k),runs=Math.abs(k-Math.round(k))<.05?Math.round(k)+(Math.round(k)===1?' run':' runs'):'about '+k.toFixed(1)+' runs';
+  const text=k<1.05?`${$k} buys one run per task, with a margin of ±${a.toFixed(1)} points.`:t?`${$k} on repeats gets you to ±${m.toFixed(1)} points. The same money on new tasks gets you to ±${n.toFixed(1)}.`:`${$k} buys ${runs} per task and gets you to ±${m.toFixed(1)} points. Here, repeats are the right tool.`;
+  $('cs').textContent=text;$('c').setAttribute('aria-valuenow',Math.round(ONE*k));$('c').setAttribute('aria-valuetext',text);
+}
+let mark=3;
+function go(k,ms){
+  mark=k;tell(k);cancelAnimationFrame(anim);const to=goalOf(k),from={...now};
+  if(still.matches||!ms){now=to;draw();return}
+  const t0=performance.now(),f=t=>{const u=Math.min(1,Math.max(0,(t-t0)/ms)),e=1-(1-u)**3;for(const i in to)now[i]=from[i]+(to[i]-from[i])*e;draw();if(u<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f);
+}
+const at=e=>{const b=$('c').getBoundingClientRect(),R=b.width<560?14:140;return Math.min(5,Math.max(1,(e.clientX-b.left-34)/(b.width-34-R)*5))};
+for(const n of['pointermove','pointerdown'])$('c').addEventListener(n,e=>go(at(e),140));
+$('c').addEventListener('keydown',e=>{const d={ArrowRight:.25,ArrowUp:.25,ArrowLeft:-.25,ArrowDown:-.25}[e.key];if(d){e.preventDefault();go(Math.min(5,Math.max(1,mark+d)),140)}});
+document.querySelectorAll('#cq button').forEach(b=>b.addEventListener('click',()=>{q=b.value;document.querySelectorAll('#cq button').forEach(o=>o.setAttribute('aria-pressed',o===b));go(mark,600)}));
+const ro=new ResizeObserver(draw);ro.observe($('c'));draw();go(3,1500);
+// leader simulation: tasks with mixed results get their first run redrawn. always, one-pass, and two-pass task counts per setup
+const SIM={"sc":{"n":195,"s":[["Opus 4.8","Claude Code",58.0,93,18,21],["GPT-5.5","Mini SWE",58.0,95,16,19],["GPT-5.5","Codex",57.8,97,13,17],["Opus 4.8","Mini SWE",57.4,91,19,22],["GPT-5.4","Mini SWE",57.4,93,17,20],["Gemini 3.5 Flash","Pi",56.9,96,15,15],["Opus 4.7","Mini SWE",55.2,87,18,22],["Opus 4.7","Claude Code",54.0,85,21,20],["Gemini 3.1 Pro","Mini SWE",53.8,83,22,22],["Opus 4.6","Mini SWE",52.6,86,16,17],["GPT-5.2","Mini SWE",52.3,86,16,16],["Sonnet 4.6","Mini SWE",50.3,77,19,22],["Opus 4.5","Mini SWE",47.2,66,26,26],["Grok 4.20","Mini SWE",44.4,56,28,32],["Grok 4.3","Mini SWE",44.3,60,27,26],["GPT-5.1","Mini SWE",38.8,45,30,31],["Sonnet 4.5","Mini SWE",33.2,34,30,31],["Grok 4.1 Fast","Mini SWE",30.3,25,32,35],["Gemini 2.5 Pro","Mini SWE",23.6,22,22,25]]},"sp":{"n":159,"s":[["GPT-5.5","Mini SWE",57.6,74,17,18],["GPT-5.4","Mini SWE",57.4,69,21,23],["Gemini 3.5 Flash","Pi",55.6,73,14,16],["Opus 4.8","Claude Code",55.4,73,15,15],["GPT-5.5","Codex",53.7,68,16,18],["Opus 4.6","Mini SWE",52.8,68,16,16],["Opus 4.8","Mini SWE",52.6,68,15,16],["Opus 4.7","Mini SWE",52.4,68,16,15],["Gemini 3.1 Pro","Mini SWE",51.6,62,18,21],["Opus 4.7","Claude Code",51.4,67,12,16],["GPT-5.2","Mini SWE",50.1,64,15,16],["Gemini 3.5 Flash","Mini SWE",48.9,53,24,25],["Grok 4.20","Mini SWE",45.9,47,26,26],["Sonnet 4.6","Mini SWE",44.2,51,20,19],["Opus 4.5","Mini SWE",42.8,44,22,25],["Sonnet 4.5","Mini SWE",41.5,42,24,24],["GPT-5.1","Mini SWE",39.8,38,24,26],["Grok 4.1 Fast","Mini SWE",34.0,30,22,25],["Grok 4","Mini SWE",31.9,18,30,34],["Gemini 2.5 Pro","Mini SWE",28.9,24,22,22]]}},ODDS={sc6:['32%','46%'],sc10:['14%','Over 99%'],sc4:['15%','Over 99%'],sp6:['38%','15%'],sp10:['20%','91%'],sp4:['16%','97%']};
+let bench='sc',cutN=4,runs=0,kept=0;
+const LO=15,HI=65,px=v=>Math.min(100,Math.max(0,100*(v-LO)/(HI-LO))),bin=(n,p)=>{let c=0;for(let i=0;i<n;i++)c+=Math.random()<p;return c};
+const once=()=>{const {n,s}=SIM[bench],v=s.map(x=>100*(x[3]+bin(x[4],1/3)+bin(x[5],2/3))/n),o=v.map((x,i)=>[x+Math.random()*1e-6,i]).sort((a,b)=>b[0]-a[0]).filter((x,i,z)=>cutN===4?x[0]>=z[5][0]-4:i<cutN).map(x=>x[1]),lost=[0,1,2,3,4,5].filter(i=>!o.includes(i));runs++;kept+=!lost.length;return{v,o,lost}};
+function build(){runs=kept=0;$('sim').innerHTML=SIM[bench].s.map((x,i)=>`<div class="row${i<6?' six':''}"><span>${x[0]} <small data-h="${{'Claude Code':'CC','Mini SWE':'Mini'}[x[1]]||x[1]}">${x[1]}</small></span><div class="tr"><span class="was" style="left:${px(x[2])}%"></span><span class="dt" style="left:${px(x[2])}%"></span></div><span></span></div>`).join('');
+  [$('r1').textContent,$('r2').textContent]=ODDS[bench+cutN]}
+function show(d,many){
+  [...$('sim').children].forEach((e,i)=>{const a=d.o.includes(i),m=d.lost.includes(i);e.className='row'+(i<6?' six':'')+(a?' in':'')+(m?' miss':'');e.querySelector('.dt').style.left=px(d.v[i])+'%';e.lastChild.textContent=m?'missed':a?'repeat':''});
+  $('r3').textContent=`${kept} of ${runs}`;const nm=d.lost.map(i=>`${SIM[bench].s[i][0]} (${SIM[bench].s[i][1]})`).join(' and ');
+  $('sv').textContent=(many?'In the last run shown, ':'This time, ')+(d.lost.length?`the rule dropped ${nm}, which ${d.lost.length>1?'belong':'belongs'} in the top six.`:'the rule kept all six leaders.');
+}
+$('g1').addEventListener('click',()=>show(once()));$('g100').addEventListener('click',()=>{let d;for(let i=0;i<100;i++)d=once();show(d,1)});
+document.querySelectorAll('.ctl .seg button').forEach(b=>b.addEventListener('click',()=>{b.parentNode.dataset.s==='b'?bench=b.value:cutN=+b.value;b.parentNode.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));build();requestAnimationFrame(()=>requestAnimationFrame(()=>show(once())))}));
+build();show(once());
+// files
+const FILES=[['analysis.py','the whole analysis, seed fixed at 2026'],['results.txt','what it prints'],['readme.txt','method, versions, and limits'],['extract_runs.py','builds runs.csv from LatchBio\'s repos'],['data/scbench_model_results.csv','LatchBio, June 2026'],['data/spatialbench_model_results.csv','LatchBio, 159-task version'],['data/runs.csv','1,041 raw runs, pass or fail']];
+$('files').innerHTML=FILES.map(([f,t])=>`<details data-f="${f}"><summary>${f} <i>${t}</i></summary><button type="button">Copy</button><pre tabindex="0">Loading</pre></details>`).join('');
+document.querySelectorAll('#files details').forEach(d=>{let text='';const b=d.querySelector('button');
+  d.addEventListener('toggle',async()=>{if(!d.open||text)return;try{const r=await fetch(d.dataset.f);if(!r.ok)throw 0;text=await r.text();d.querySelector('pre').textContent=text}catch{d.querySelector('pre').textContent='This file did not load. Close and open it to try again.'}});
+  b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text);b.textContent='Copied'}catch{b.textContent='Select the text to copy'}setTimeout(()=>b.textContent='Copy',1800)})});
+}
+</script>
+<script>
+{ // dot grid: dots are pushed away from the pointer and spring back
+const c=document.getElementById('dots'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)'),GAP=8,REACH=95;
+let W=0,H=0,N=0,home,pos,vel,mx=-999,my=-999,on=false,raf=0;
+function paint(){
+  x.clearRect(0,0,W,H);x.fillStyle='rgba(0,26,174,.2)';
+  for(let i=0;i<N;i+=2)x.fillRect(pos[i]-.8,pos[i+1]-.8,1.6,1.6);
+}
+const chart=document.getElementById('cw'),stop=()=>Math.round(chart.getBoundingClientRect().top-document.body.getBoundingClientRect().top)-6;
+function size(){
+  c.style.height=stop()+'px'; // end the dots where the chart begins
+  const w=c.clientWidth,h=c.clientHeight,q=Math.min(devicePixelRatio||1,2);if(!w)return;
+  W=w;H=h;c.width=w*q;c.height=h*q;x.setTransform(q,0,0,q,0,0);
+  const a=[];for(let v=4;v<h;v+=GAP)for(let u=4;u<w;u+=GAP)a.push(u,v);
+  home=Float32Array.from(a);pos=home.slice();vel=new Float32Array(N=a.length);paint();
+}
+function step(){
+  let e=0;
+  for(let i=0;i<N;i+=2){
+    const dx=pos[i]-mx,dy=pos[i+1]-my,q=dx*dx+dy*dy;
+    if(on&&q<REACH*REACH){const d=Math.sqrt(q)||1,f=1-d/REACH,k=5*f*f/d;vel[i]+=dx*k;vel[i+1]+=dy*k}
+    for(let j=i;j<i+2;j++){vel[j]=(vel[j]+(home[j]-pos[j])*.035)*.86;pos[j]+=vel[j];e=Math.max(e,Math.abs(vel[j]),on?0:Math.abs(home[j]-pos[j])*.2)}
+  }
+  paint();raf=e>.02?requestAnimationFrame(step):0;
+}
+function move(e){
+  if(still.matches)return;
+  c.dataset.user=1;const b=c.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top;on=my<H+REACH;
+  if(!raf&&N&&(on||pos.some((v,i)=>Math.abs(v-home[i])>.1)))raf=requestAnimationFrame(step);
+}
+function leave(){on=false;if(!raf&&N)raf=requestAnimationFrame(step)}
+addEventListener('pointermove',move,{passive:true});addEventListener('pointerdown',move,{passive:true});
+document.documentElement.addEventListener('pointerleave',leave);
+addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')leave()});addEventListener('pointercancel',leave);
+const dotSize=new ResizeObserver(()=>{if(c.clientWidth!==W||stop()!==H)size()});dotSize.observe(chart.parentNode);size();
+if(!still.matches){const t0=performance.now(),sweep=t=>{const u=(t-t0)/1900;if(u>=1||c.dataset.user){if(!c.dataset.user)leave();return}mx=-60+(W+120)*u;my=H*(.45+.25*Math.sin(u*9));on=true;if(!raf&&N)raf=requestAnimationFrame(step);requestAnimationFrame(sweep)};requestAnimationFrame(sweep)}
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),ids=['preset','goal','n','m','k','d','p','s','o','w'];h?.snapshot(()=>({v:ids.map(i=>$(i).value)}));h?.ready(d=>{if(d?.v){ids.forEach((i,j)=>$(i).value=d.v[j]);$('n').dispatchEvent(new Event('input'))}})</script>
+</body></html>

@@ -1,0 +1,35 @@
+== 1. Cost and margins
+scbench: 19 setups, one pass $3,475, three $10,424, task share 72% (46% to 79%)
+  similar tasks in general: +/-7.0 one run, 6.3 three runs
+  these exact tasks only:   +/-3.7 one run, 2.1 three runs
+spatialbench: 20 setups, one pass $2,713, three $8,138, task share 67% (38% to 76%)
+  similar tasks in general: +/-7.8 one run, 6.9 three runs
+  these exact tasks only:   +/-4.5 one run, 2.6 three runs
+both: three runs $18,562, of which runs two and three $12,374
+three runs tighten the margin by 7% to 23% across 38 setups
+== 2. Break-even price of a new task, scBench
+task share 72%: 45 more tasks, break-even $137
+task share 51%: 96 more tasks, break-even $55
+== 3. Replay: pick contenders from the first run only
+scbench full cost $10,424. Three-run top six: claude-opus-4-8 / claude-code, gpt-5.5 / mini-swe-agent, gpt-5.5 / openai-codex, claude-opus-4-8 / mini-swe-agent, gpt-5.4 / mini-swe-agent, gemini-3.5-flash / pi
+  top 6 after one run              repeats  6.0 setups, saves 32.1% ($3,350), all top six kept  46%, top six lost 0.59, top three all kept 82%, best kept is within 0.5 pt 100.0%
+  top 8 after one run              repeats  8.0 setups, saves 22.5% ($2,344), all top six kept  95%, top six lost 0.05, top three all kept 99%, best kept is within 0.5 pt 100.0%
+  top 10 after one run             repeats 10.0 setups, saves 14.4% ($1,496), all top six kept 100%, top six lost 0.00, top three all kept 100%, best kept is within 0.5 pt 100.0%
+  top 12 after one run             repeats 12.0 setups, saves  6.9% ($724), all top six kept 100%, top six lost 0.00, top three all kept 100%, best kept is within 0.5 pt 100.0%
+  within 2 points of sixth place   repeats  7.8 setups, saves 23.5% ($2,452), all top six kept  95%, top six lost 0.05, top three all kept 99%, best kept is within 0.5 pt 100.0%
+  within 3 points of sixth place   repeats  8.8 setups, saves 19.1% ($1,992), all top six kept  99%, top six lost 0.01, top three all kept 100%, best kept is within 0.5 pt 100.0%
+  within 4 points of sixth place   repeats  9.9 setups, saves 15.0% ($1,559), all top six kept 100%, top six lost 0.00, top three all kept 100%, best kept is within 0.5 pt 100.0%
+  within 5 points of sixth place   repeats 10.7 setups, saves 11.6% ($1,206), all top six kept 100%, top six lost 0.00, top three all kept 100%, best kept is within 0.5 pt 100.0%
+spatialbench full cost $8,138. Three-run top six: gpt-5.5 / mini-swe-agent, gpt-5.4 / mini-swe-agent, gemini-3.5-flash / pi, claude-opus-4-8 / claude-code, gpt-5.5 / openai-codex, claude-opus-4-6 / mini-swe-agent
+  top 6 after one run              repeats  6.0 setups, saves 38.1% ($3,098), all top six kept  15%, top six lost 1.10, top three all kept 92%, best kept is within 0.5 pt 100.0%
+  top 8 after one run              repeats  8.0 setups, saves 28.4% ($2,314), all top six kept  60%, top six lost 0.42, top three all kept 98%, best kept is within 0.5 pt 100.0%
+  top 10 after one run             repeats 10.0 setups, saves 19.6% ($1,595), all top six kept  91%, top six lost 0.09, top three all kept 100%, best kept is within 0.5 pt 100.0%
+  top 12 after one run             repeats 12.0 setups, saves  9.2% ($748), all top six kept 100%, top six lost 0.00, top three all kept 100%, best kept is within 0.5 pt 100.0%
+  within 2 points of sixth place   repeats  8.9 setups, saves 24.2% ($1,973), all top six kept  78%, top six lost 0.23, top three all kept 100%, best kept is within 0.5 pt 100.0%
+  within 3 points of sixth place   repeats  9.6 setups, saves 21.0% ($1,707), all top six kept  88%, top six lost 0.13, top three all kept 100%, best kept is within 0.5 pt 100.0%
+  within 4 points of sixth place   repeats 10.8 setups, saves 15.6% ($1,271), all top six kept  97%, top six lost 0.03, top three all kept 100%, best kept is within 0.5 pt 100.0%
+  within 5 points of sixth place   repeats 11.2 setups, saves 13.5% ($1,099), all top six kept  99%, top six lost 0.01, top three all kept 100%, best kept is within 0.5 pt 100.0%
+== 4. Check on the raw runs LatchBio released
+scbench: 16 setups, 6 tasks, task share 51%, share when comparing two setups 37%
+spatialbench: 16 setups, 16 tasks, task share 57%, share when comparing two setups 27%
+same result all three times: 268 of 347 (77%). Comparing two: three runs tighten by 26%
