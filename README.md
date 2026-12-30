@@ -2,7 +2,7 @@
 
 Four problems from LatchBio's Operations Generalist posting, by Katie Robinson. Independent work, not affiliated with LatchBio.
 
-**View them here: https://k-12345-1.github.io/operations-work-samples/**
+**View them here: https://operations-work-samples.vercel.app/**
 
 - `hiring-plan.xlsx`: hiring and financial plan
 - `cloud-bill-investigation.xlsx` and `cloud-bill-memo.pdf`: cloud bill investigation, using synthetic billing data
