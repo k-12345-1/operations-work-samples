@@ -6,7 +6,7 @@
 <style>
 :root{color-scheme:light;--bg:#f6f7fa;--ink:#1f2540;--soft:#53618b;--line:#001aae1f;--blue:#001aae;--pink:#b3125a;--serif:iowan-old-style-bt-pro,"Iowan Old Style","Source Serif 4",Georgia,serif;--mono:"JetBrains Mono",SFMono-Regular,Menlo,monospace}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:radial-gradient(#001aae24 1px,transparent 1.3px) 0 0/8px 8px,var(--bg);color:var(--ink);font:16px/1.5 var(--serif);overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--serif);overflow-x:clip}
 header,main{padding:0 max(5vw,16px)}header{background:linear-gradient(#f6f7fa00,var(--bg));padding-top:30px}main{background:var(--bg);padding-bottom:70px;min-height:70vh}
 h1,h2,h3{color:var(--blue);line-height:1.25;margin:0;text-wrap:balance}h1{font-size:clamp(26px,3.4vw,33px);margin-block:18px 8px}h2{font-size:21px;margin-bottom:6px}h3{font-size:17px}
 p{margin-block:0 12px;max-width:75ch}.s{font:13px/1.6 var(--mono);color:var(--soft)}.lead{color:var(--blue);font-size:17px}
@@ -30,7 +30,7 @@ table{border-collapse:collapse;width:100%;font:13px/1.45 var(--mono)}th{font-wei
 header>*,main>*{max-width:1036px;margin-inline:auto}td .txt{min-height:0;text-align:left;font:13px/1.45 var(--mono)}
 @media(max-width:700px){td .txt{min-height:32px}.grid{grid-template-columns:1fr}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 9em}.stack td::before{content:attr(data-l);float:left;margin-left:-9em;color:var(--soft);font-weight:400}.sp{grid-template-columns:104px minmax(0,1fr) 72px}.num{text-align:left}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
+#dots{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}</style></head><body>
 <header><p class="s">Katie Robinson. Prototype with invented vendors. Nothing is sent, signed, or paid.</p>
 <h1>Vendor approval desk</h1><p class="lead">A light layer for requests, approvals, and renewals. It sits on top of the accounting system, which still handles bills and payments.</p>
 <div class="sum" id="sum"></div>
@@ -106,4 +106,20 @@ $('main').addEventListener('submit',e=>{e.preventDefault();const f={...form,name
   change(`${f.name} sent to Operations`,()=>{S.reqs.unshift({...f,id:S.n++,asked:iso(now()),status:'open',auto:f.auto==='Yes',notice:Math.round(+f.notice)||0,seats:+f.seats||0,log:[],steps:route(f)});S.view='requests';form=null})});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,form}));const start=d=>{if(d?.S?.reqs){S=d.S;form=d.form}draw()};hot?.ready?hot.ready(start):start();
 }
-</script></body></html>
+</script><canvas id="dots" aria-hidden="true"></canvas>
+<script>{ // dot grid behind the page: dots are pushed away from the pointer and spring back
+const c=document.getElementById('dots'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)'),GAP=8,REACH=95,PUSH=42;
+let W,H,cols,rows,ox,oy,vx,vy,px=-1e4,py=-1e4,off=0,run=0;
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);cols=Math.ceil(W/GAP)+1;rows=Math.ceil(H/GAP)+2;const n=cols*rows;ox=new Float32Array(n);oy=new Float32Array(n);vx=new Float32Array(n);vy=new Float32Array(n);wake()};
+const frame=()=>{run=0;let busy=false;x.clearRect(0,0,W,H);x.fillStyle='#001aae38';off=scrollY%GAP;
+ for(let r=0,i=0;r<rows;r++)for(let k=0;k<cols;k++,i++){const bx=k*GAP+4,by=r*GAP+4-off,dx=bx-px,dy=by-py,q=dx*dx+dy*dy;let tx=0,ty=0;
+  if(q<REACH*REACH&&!still.matches){const d=Math.sqrt(q)||1,f=(1-d/REACH)**2*PUSH;tx=dx/d*f;ty=dy/d*f}
+  vx[i]=(vx[i]+(tx-ox[i])*.14)*.74;vy[i]=(vy[i]+(ty-oy[i])*.14)*.74;ox[i]+=vx[i];oy[i]+=vy[i];
+  if(Math.abs(vx[i])+Math.abs(vy[i])>.02||Math.abs(tx-ox[i])+Math.abs(ty-oy[i])>.05)busy=true;else{ox[i]=tx;oy[i]=ty;vx[i]=vy[i]=0}
+  x.fillRect(bx+ox[i]-.9,by+oy[i]-.9,1.8,1.8)}
+ if(busy)wake()};
+const wake=()=>{if(!run)run=requestAnimationFrame(frame)},gone=()=>{px=py=-1e4;wake()};
+addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;wake()},{passive:true});addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;wake()},{passive:true});
+addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')gone()});addEventListener('pointercancel',gone);document.documentElement.addEventListener('pointerleave',gone);
+addEventListener('scroll',wake,{passive:true});addEventListener('resize',size);size()}</script>
+</body></html>
